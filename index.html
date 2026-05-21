@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CV creativo de Deisy Katherine Martínez Chávez — Asistente de Dirección Artística y Creadora de Contenido.">
+    <title>Deisy Martínez · CV Creativo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --lila-primario: #8b5cf6;
+            --lila-claro: #c4b5fd;
+            --lila-suave: #ede9fe;
+            --lila-oscuro: #6d28d9;
+            --gris-oscuro: #1f2937;
+            --texto-claro: #4b5563;
+            --foto-size: clamp(120px, 28vw, 170px);
+            --card-radius: clamp(16px, 4vw, 32px);
+            --content-pad: clamp(1.25rem, 4vw, 2rem);
+            --sidebar-pad: clamp(1.25rem, 3.5vw, 2rem);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            padding: clamp(1rem, 4vw, 1.875rem) clamp(0.75rem, 3vw, 1.25rem);
+            padding-bottom: calc(clamp(5rem, 12vw, 6.5rem) + var(--safe-bottom));
+            min-height: 100vh;
+            color: var(--gris-oscuro);
+            line-height: 1.5;
+        }
+
+        /* === TOAST === */
+        .toast-container {
+            position: fixed;
+            top: calc(1rem + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: min(92vw, 420px);
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--gris-oscuro);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            text-align: center;
+        }
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success { background: #059669; }
+        .toast.info { background: var(--lila-oscuro); }
+        .toast.error { background: #dc2626; }
+
+        /* === BOTONES FLOTANTES === */
+        .floating-buttons {
+            position: fixed;
+            bottom: calc(1rem + var(--safe-bottom));
+            right: calc(1rem + var(--safe-right));
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .float-btn {
+            background: var(--lila-primario);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            min-height: 44px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.75rem, 2.8vw, 0.875rem);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .float-btn:hover,
+        .float-btn:focus-visible {
+            transform: scale(1.03);
+            background: var(--lila-oscuro);
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+        .float-btn:active {
+            transform: scale(0.98);
+        }
+        .view-btn {
+            background: #10b981;
+        }
+        .view-btn:hover,
+        .view-btn:focus-visible {
+            background: #059669;
+        }
+        .pdf-btn {
+            background: #dc2626;
+        }
+        .pdf-btn:hover,
+        .pdf-btn:focus-visible {
+            background: #b91c1c;
+        }
+        body.view-mode .floating-buttons .edit-btn { display: flex; }
+        body.view-mode .floating-buttons .view-btn { display: none; }
+        body.editing-mode .floating-buttons .edit-btn { display: none; }
+        body.editing-mode .floating-buttons .view-btn { display: flex; }
+
+        /* Tarjeta principal */
+        .cv-card {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--card-radius);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-wrap: wrap;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            flex: 1 1 280px;
+            max-width: 100%;
+            background: linear-gradient(135deg, var(--lila-primario), var(--lila-oscuro));
+            color: white;
+            padding: var(--sidebar-pad);
+        }
+        .foto-perfil {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .foto-perfil img {
+            width: var(--foto-size);
+            height: var(--foto-size);
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: block;
+        }
+        .edit-photo-icon {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: white;
+            color: var(--lila-primario);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: none;
+            transition: transform 0.2s ease;
+        }
+        .edit-photo-icon:hover,
+        .edit-photo-icon:focus-visible {
+            transform: scale(1.08);
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+        body.view-mode .edit-photo-icon { display: none; }
+        body.editing-mode .edit-photo-icon { display: flex; }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 1.25rem;
+        }
+        .sidebar h1 {
+            font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+            line-height: 1.25;
+            margin-bottom: 0.5rem;
+        }
+        .sidebar .titulo {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            line-height: 1.35;
+            max-width: 100%;
+        }
+        .contacto-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .contacto-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: clamp(0.8rem, 2.5vw, 0.85rem);
+            word-break: break-word;
+        }
+        .contacto-item i {
+            width: 22px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            text-align: center;
+        }
+        .contacto-item a {
+            color: white;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .contacto-item a:hover,
+        .contacto-item a:focus-visible {
+            text-decoration-thickness: 2px;
+            outline: none;
+            opacity: 0.95;
+        }
+
+        /* Contenido principal */
+        .content {
+            flex: 2.5 1 320px;
+            min-width: 0;
+            background: white;
+            padding: var(--content-pad);
+        }
+        .content h3 {
+            color: var(--lila-primario);
+            border-left: 5px solid var(--lila-primario);
+            padding-left: 12px;
+            margin: 1.5rem 0 1rem;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .content h3:first-of-type {
+            margin-top: 0;
+        }
+        .content section > p {
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            color: var(--texto-claro);
+        }
+        .job {
+            margin-bottom: 1rem;
+            background: var(--lila-suave);
+            padding: clamp(10px, 3vw, 14px) clamp(12px, 3vw, 15px);
+            border-radius: 16px;
+        }
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-bottom: 0.3rem;
+        }
+        .job-titulo {
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2.8vw, 1rem);
+            color: var(--lila-oscuro);
+            flex: 1 1 180px;
+        }
+        .job-fecha {
+            color: var(--lila-primario);
+            font-size: clamp(0.7rem, 2.2vw, 0.75rem);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .job-empresa {
+            color: var(--lila-oscuro);
+            font-weight: 600;
+            margin: 0.2rem 0 0.5rem;
+            font-size: clamp(0.8rem, 2.5vw, 0.85rem);
+        }
+        .job-lista {
+            padding-left: 1.2rem;
+            font-size: clamp(0.8rem, 2.5vw, 0.85rem);
+            line-height: 1.45;
+            color: var(--texto-claro);
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .skill-badge {
+            background: linear-gradient(135deg, var(--lila-claro), var(--lila-primario));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: clamp(0.7rem, 2.2vw, 0.75rem);
+            font-weight: 500;
+        }
+
+        .language-item {
+            margin-bottom: 18px;
+        }
+        .language-item:last-child {
+            margin-bottom: 0;
+        }
+        .language-name {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--gris-oscuro);
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+        }
+        .language-bar-bg {
+            background: #e5e7eb;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .language-bar-fill {
+            background: linear-gradient(90deg, var(--lila-claro), var(--lila-primario));
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+        .level-text {
+            font-size: 0.75rem;
+            color: var(--lila-primario);
+            font-weight: 600;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .toast,
+            .float-btn,
+            .language-bar-fill,
+            .edit-photo-icon {
+                transition: none;
+            }
+        }
+
+        /* Impresión / PDF: sin tamaño fijo en @page para que el diálogo del navegador controle hoja, márgenes y orientación */
+        @media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0;
+            }
+            .toast-container,
+            .floating-buttons {
+                display: none !important;
+            }
+            .cv-card {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                max-width: 100% !important;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .sidebar {
+                flex: 0 0 32% !important;
+                max-width: 32% !important;
+                background: var(--lila-primario) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .content {
+                flex: 1 1 auto !important;
+                padding: 1rem 1.25rem !important;
+            }
+            .foto-perfil img {
+                width: 120px;
+                height: 120px;
+            }
+            .job,
+            .skill-badge,
+            .language-bar-fill {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .job {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            section {
+                break-inside: avoid-page;
+            }
+            .edit-photo-icon {
+                display: none !important;
+            }
+            a[href]::after {
+                content: none !important;
+            }
+        }
+
+        /* Tablet */
+        @media (max-width: 900px) {
+            .cv-card {
+                flex-direction: column;
+            }
+            .sidebar {
+                flex: 1 1 auto;
+            }
+            .content {
+                flex: 1 1 auto;
+            }
+        }
+
+        /* Móvil */
+        @media (max-width: 600px) {
+            body {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+            .floating-buttons {
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                align-items: stretch;
+                width: min(92vw, 340px);
+            }
+            .float-btn {
+                width: 100%;
+                white-space: normal;
+                text-align: center;
+            }
+            .job-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .job-fecha {
+                order: -1;
+            }
+            .content h3 {
+                border-left-width: 4px;
+                padding-left: 10px;
+            }
+        }
+
+        /* Móvil muy pequeño */
+        @media (max-width: 380px) {
+            .skill-badge {
+                padding: 5px 10px;
+            }
+            .float-btn span.btn-label-long {
+                display: none;
+            }
+        }
+
+        @media (min-width: 381px) {
+            .float-btn span.btn-label-short {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="editing-mode">
+
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<div class="floating-buttons">
+    <button type="button" class="float-btn edit-btn" id="modoEdicionBtn" aria-label="Activar modo edición">
+        <i class="fas fa-pen" aria-hidden="true"></i>
+        <span class="btn-label-long">Modo edición</span>
+        <span class="btn-label-short">Editar</span>
+    </button>
+    <button type="button" class="float-btn view-btn" id="modoVistaBtn" aria-label="Activar solo vista para compartir">
+        <i class="fas fa-eye" aria-hidden="true"></i>
+        <span class="btn-label-long">Solo vista (compartir)</span>
+        <span class="btn-label-short">Vista</span>
+    </button>
+    <button type="button" class="float-btn pdf-btn" id="descargarPdfBtn" aria-label="Abrir diálogo de impresión para guardar como PDF">
+        <i class="fas fa-file-pdf" aria-hidden="true"></i>
+        <span class="btn-label-long">Imprimir / PDF</span>
+        <span class="btn-label-short">PDF</span>
+    </button>
+</div>
+
+<div class="cv-card" id="cvCard">
+    <aside class="sidebar">
+        <div class="foto-perfil">
+            <img id="miFoto" src="perfil.jpeg" alt="Foto de perfil de Deisy Martínez" width="170" height="170" loading="eager" decoding="async">
+            <button type="button" class="edit-photo-icon" id="editPhotoBtn" aria-label="Cambiar foto de perfil">
+                <i class="fas fa-camera" aria-hidden="true"></i>
+            </button>
+            <input type="file" id="uploadFotoInput" accept="image/png,image/jpeg,image/jpg" hidden>
+        </div>
+        <header class="sidebar-header">
+            <h1>Deisy Katherine <br>Martínez Chávez</h1>
+            <p class="titulo">Asistente de Dirección Artística &amp; Creadora de Contenido</p>
+        </header>
+
+        <address class="contacto-lista" style="font-style: normal;">
+            <div class="contacto-item">
+                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                <span>Bogotá, Galerías — Colombia</span>
+            </div>
+            <div class="contacto-item">
+                <i class="fas fa-phone" aria-hidden="true"></i>
+                <a href="tel:+573213795430">+57 321 379 5430</a>
+            </div>
+            <div class="contacto-item">
+                <i class="fas fa-envelope" aria-hidden="true"></i>
+                <a href="mailto:trabajaconkathe@gmail.com">trabajaconkathe@gmail.com</a>
+            </div>
+            <div class="contacto-item">
+                <i class="fas fa-briefcase" aria-hidden="true"></i>
+                <span>Busco: Híbrido/Remoto · Medio tiempo</span>
+            </div>
+            <div class="contacto-item">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>
+                <a href="https://varonkenneth.github.io/Repo-kathe/index.html" id="portafolioLink" target="_blank" rel="noopener noreferrer">Ver portafolio</a>
+            </div>
+        </address>
+    </aside>
+
+    <main class="content">
+        <section>
+            <h3><i class="fas fa-star" aria-hidden="true"></i> Perfil Profesional</h3>
+            <p>Asistente de Dirección Artística y Creadora de Contenido con enfoque en Animación Digital. Experiencia en producción visual integral (modelaje, maquillaje, fotografía, video, edición). Actualmente fortaleciendo ToonBoom Harmony e ilustración en Krita.</p>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-briefcase" aria-hidden="true"></i> Experiencia Laboral</h3>
+
+            <article class="job">
+                <div class="job-header">
+                    <span class="job-titulo">Asistente de Dirección Artística / Creadora integral</span>
+                    <span class="job-fecha">Feb 2026 – Abr 2026 (3 meses)</span>
+                </div>
+                <p class="job-empresa">BASADO – Empresa de Marketing · Bogotá</p>
+                <ul class="job-lista">
+                    <li>Modelaje, maquillaje, dirección creativa y grabación de videos.</li>
+                    <li>Edición de catálogos en Canva y modificación de fotos con IA.</li>
+                    <li>Redacción de guiones y edición en CapCut / DaVinci Resolve (básico).</li>
+                    <li>Colaboración con Genderless y Labeless para dirección visual de marca.</li>
+                </ul>
+            </article>
+
+            <article class="job">
+                <div class="job-header">
+                    <span class="job-titulo">Asistente Administrativa</span>
+                    <span class="job-fecha">2024 – 2025</span>
+                </div>
+                <p class="job-empresa">ASOMUDEM · Vistahermosa, Meta</p>
+                <ul class="job-lista">
+                    <li>Gestión documental, atención al público, logística de eventos.</li>
+                    <li>Creación de material visual (afiches, flyers).</li>
+                </ul>
+            </article>
+
+            <article class="job">
+                <div class="job-header">
+                    <span class="job-titulo">Asistente Administrativa</span>
+                    <span class="job-fecha">2023 – 2024</span>
+                </div>
+                <p class="job-empresa">Consultorio Jurídico · Vistahermosa</p>
+                <ul class="job-lista">
+                    <li>Recepción, registro de usuarios, manejo documental, atención telefónica.</li>
+                </ul>
+            </article>
+
+            <article class="job">
+                <div class="job-header">
+                    <span class="job-titulo">Asesora de Ventas</span>
+                    <span class="job-fecha">Jun 2025 – Jul 2025</span>
+                </div>
+                <p class="job-empresa">Consuerte del Meta · Vistahermosa</p>
+                <ul class="job-lista">
+                    <li>Atención al cliente, manejo de caja, cumplimiento de metas.</li>
+                </ul>
+            </article>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-graduation-cap" aria-hidden="true"></i> Formación</h3>
+            <div class="job"><strong>🎬 Animación Digital</strong><br>Taller 5 · 2026</div>
+            <div class="job"><strong>🎨 Técnica en Diseño Multimedia</strong><br>SENA · 2023</div>
+            <div class="job"><strong>📚 Bachiller Académico</strong><br>Institución Educativa Los Centauros · 2023</div>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-code" aria-hidden="true"></i> Stack Tecnológico</h3>
+            <div class="skills-container">
+                <span class="skill-badge">🎬 ToonBoom Harmony</span>
+                <span class="skill-badge">🎨 Krita</span>
+                <span class="skill-badge">🎥 DaVinci Resolve</span>
+                <span class="skill-badge">✂️ CapCut</span>
+                <span class="skill-badge">🖼️ Canva</span>
+                <span class="skill-badge">📸 Photoshop</span>
+                <span class="skill-badge">📊 MS Office</span>
+                <span class="skill-badge">🤖 IA edición</span>
+            </div>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-heart" aria-hidden="true"></i> Habilidades Blandas</h3>
+            <div class="skills-container">
+                <span class="skill-badge">💬 Comunicación</span>
+                <span class="skill-badge">🤝 Trabajo en equipo</span>
+                <span class="skill-badge">⏰ Organización</span>
+                <span class="skill-badge">🔄 Adaptabilidad</span>
+                <span class="skill-badge">🚀 Proactividad</span>
+                <span class="skill-badge">💡 Creatividad</span>
+            </div>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-language" aria-hidden="true"></i> Idiomas</h3>
+            <div class="language-item">
+                <div class="language-name">
+                    <span><i class="fas fa-flag-checkered" aria-hidden="true"></i> Español</span>
+                    <span class="level-text">Nativo</span>
+                </div>
+                <div class="language-bar-bg" role="presentation">
+                    <div class="language-bar-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+            <div class="language-item">
+                <div class="language-name">
+                    <span><i class="fas fa-language" aria-hidden="true"></i> Inglés</span>
+                    <span class="level-text">Básico - A2</span>
+                </div>
+                <div class="language-bar-bg" role="presentation">
+                    <div class="language-bar-fill" style="width: 35%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h3><i class="fas fa-certificate" aria-hidden="true"></i> Formación Complementaria</h3>
+            <p>📌 Marketing Digital · Servicio al Cliente · Habilidades Administrativas (SENA 2023-2024)</p>
+        </section>
+    </main>
+</div>
+
+<script>
+    const STORAGE_PHOTO = 'cv_deisy_foto';
+    const STORAGE_MODE = 'cv_deisy_modo';
+    const DEFAULT_FOTO = 'perfil.jpeg';
+
+    const body = document.body;
+    const modoEdicionBtn = document.getElementById('modoEdicionBtn');
+    const modoVistaBtn = document.getElementById('modoVistaBtn');
+    const editPhotoBtn = document.getElementById('editPhotoBtn');
+    const uploadInput = document.getElementById('uploadFotoInput');
+    const miFoto = document.getElementById('miFoto');
+    const toastContainer = document.getElementById('toastContainer');
+    const descargarPdfBtn = document.getElementById('descargarPdfBtn');
+
+    let toastTimeout;
+    let modeBeforePrint = null;
+    let titleBeforePrint = null;
+
+    function showToast(message, type = 'info', duration = 3500) {
+        clearTimeout(toastTimeout);
+        toastContainer.innerHTML = '';
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.setAttribute('role', 'status');
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('visible'));
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('visible');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
+    function setMode(mode) {
+        const isView = mode === 'view';
+        body.classList.toggle('view-mode', isView);
+        body.classList.toggle('editing-mode', !isView);
+        try {
+            localStorage.setItem(STORAGE_MODE, mode);
+        } catch (_) { /* quota / private mode */ }
+    }
+
+    function loadMode() {
+        try {
+            const saved = localStorage.getItem(STORAGE_MODE);
+            if (saved === 'view' || saved === 'edit') {
+                setMode(saved === 'view' ? 'view' : 'edit');
+                return;
+            }
+        } catch (_) { /* ignore */ }
+        setMode('edit');
+    }
+
+    function savePhoto(src) {
+        try {
+            if (src === DEFAULT_FOTO || !src.startsWith('data:')) {
+                localStorage.removeItem(STORAGE_PHOTO);
+            } else {
+                localStorage.setItem(STORAGE_PHOTO, src);
+            }
+        } catch (e) {
+            showToast('Foto actualizada, pero no se pudo guardar en este navegador.', 'info');
+        }
+    }
+
+    function loadPhoto() {
+        try {
+            const saved = localStorage.getItem(STORAGE_PHOTO);
+            if (saved && saved.startsWith('data:')) {
+                miFoto.src = saved;
+                return;
+            }
+        } catch (_) { /* ignore */ }
+        miFoto.src = DEFAULT_FOTO;
+    }
+
+    modoVistaBtn.addEventListener('click', () => {
+        setMode('view');
+        showToast('Modo solo vista activado. Ideal para compartir o imprimir.', 'success');
+    });
+
+    modoEdicionBtn.addEventListener('click', () => {
+        setMode('edit');
+        showToast('Modo edición activado. Puedes cambiar tu foto de perfil.', 'info');
+    });
+
+    function downloadPDF() {
+        modeBeforePrint = body.classList.contains('view-mode') ? 'view' : 'edit';
+        titleBeforePrint = document.title;
+        document.title = 'CV_Deisy_Martinez';
+        body.classList.add('preparing-print');
+        setMode('view');
+        showToast(
+            'En el diálogo: destino «Guardar como PDF», tamaño de hoja, márgenes y orientación.',
+            'info',
+            6000
+        );
+        requestAnimationFrame(() => {
+            setTimeout(() => window.print(), 200);
+        });
+    }
+
+    window.addEventListener('beforeprint', () => {
+        body.classList.add('preparing-print');
+        if (modeBeforePrint === null) {
+            modeBeforePrint = body.classList.contains('view-mode') ? 'view' : 'edit';
+            setMode('view');
+        }
+    });
+
+    window.addEventListener('afterprint', () => {
+        body.classList.remove('preparing-print');
+        if (titleBeforePrint !== null) {
+            document.title = titleBeforePrint;
+            titleBeforePrint = null;
+        }
+        if (modeBeforePrint !== null) {
+            setMode(modeBeforePrint);
+            modeBeforePrint = null;
+        }
+    });
+
+    descargarPdfBtn.addEventListener('click', downloadPDF);
+
+    editPhotoBtn.addEventListener('click', () => uploadInput.click());
+
+    uploadInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+        if (!validTypes.includes(file.type)) {
+            showToast('Selecciona un archivo PNG o JPG.', 'error');
+            uploadInput.value = '';
+            return;
+        }
+
+        if (file.size > 4 * 1024 * 1024) {
+            showToast('La imagen es muy grande. Usa una menor a 4 MB.', 'error');
+            uploadInput.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            miFoto.src = e.target.result;
+            savePhoto(e.target.result);
+            showToast('Foto de perfil actualizada.', 'success');
+        };
+        reader.onerror = () => showToast('No se pudo leer la imagen.', 'error');
+        reader.readAsDataURL(file);
+        uploadInput.value = '';
+    });
+
+    miFoto.addEventListener('error', () => {
+        if (miFoto.src !== DEFAULT_FOTO && !miFoto.src.endsWith(DEFAULT_FOTO)) {
+            miFoto.src = DEFAULT_FOTO;
+        }
+    });
+
+    loadPhoto();
+    loadMode();
+</script>
+</body>
+</html>
